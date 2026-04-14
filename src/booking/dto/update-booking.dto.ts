@@ -1,3 +1,6 @@
+import { IsString } from 'class-validator'
+
 export class UpdateBookingDto {
-  status?: string
+  @IsString()
+  status: string
 }

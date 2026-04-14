@@ -1,13 +1,15 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common'
 import { KosService } from './kos.service'
+import { CreateKosDto } from './dto/create-kos.dto'
+import { UpdateKosDto } from './dto/update-kos.dto'
 
 @Controller('kos')
 export class KosController {
   constructor(private service: KosService) {}
 
   @Post()
-  create(@Body() body) {
-    return this.service.create(body)
+  create(@Body() dto: CreateKosDto) {
+    return this.service.create(dto)
   }
 
   @Get()
@@ -15,13 +17,18 @@ export class KosController {
     return this.service.findAll(gender)
   }
 
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.service.findOne(Number(id))
+  }
+
   @Put(':id')
-  update(@Param('id') id: number, @Body() body) {
-    return this.service.update(id, body)
+  update(@Param('id') id: string, @Body() dto: UpdateKosDto) {
+    return this.service.update(Number(id), dto)
   }
 
   @Delete(':id')
-  delete(@Param('id') id: number) {
-    return this.service.delete(id)
+  delete(@Param('id') id: string) {
+    return this.service.delete(Number(id))
   }
 }

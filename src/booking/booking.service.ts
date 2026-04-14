@@ -9,24 +9,16 @@ export class BookingService {
 
   create(dto: CreateBookingDto) {
     return this.prisma.booking.create({
-      data: {
-        userId: dto.userId,
-        kosId: dto.kosId,
-        status: dto.status ?? 'pending',
-      },
+      data: dto,
     })
   }
 
   findAll() {
     return this.prisma.booking.findMany({
-      include: { user: true, kos: true },
-    })
-  }
-
-  findOne(id: number) {
-    return this.prisma.booking.findUnique({
-      where: { id },
-      include: { user: true, kos: true },
+      include: {
+        user: true,
+        kos: true,
+      },
     })
   }
 
@@ -37,7 +29,7 @@ export class BookingService {
     })
   }
 
-  remove(id: number) {
+  delete(id: number) {
     return this.prisma.booking.delete({
       where: { id },
     })

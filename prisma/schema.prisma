@@ -6,47 +6,57 @@ datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
+
 model User {
-  id       Int      @id @default(autoincrement())
-  name     String
-  email    String   @unique
-  password String
-  role     String
-  kos      Kos[]
-  booking  Booking[]
-  comment  Comment[]
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  role      String    @default("user") // user | owner | admin
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  kos       Kos[]     @relation("OwnerKos")
+  booking   Booking[]
+  comment   Comment[]
 }
 
 model Kos {
-  id       Int      @id @default(autoincrement())
-  name     String
-  address  String
-  price    Int
-  gender   String
-  ownerId  Int
-  owner    User     @relation(fields: [ownerId], references: [id])
-  booking  Booking[]
-  comment  Comment[]
+  id        Int       @id @default(autoincrement())
+  name      String
+  address   String
+  price     Int
+  gender    String
+  ownerId   Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  owner     User      @relation("OwnerKos", fields: [ownerId], references: [id], onDelete: Cascade)
+  booking   Booking[]
+  comment   Comment[]
 }
 
 model Booking {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   userId    Int
   kosId     Int
-  status    String   @default("pending")
-  createdAt DateTime @default(now())
+  status    String    @default("pending") // pending | approved | rejected
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
-  user User @relation(fields: [userId], references: [id])
-  kos  Kos  @relation(fields: [kosId], references: [id])
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kos       Kos       @relation(fields: [kosId], references: [id], onDelete: Cascade)
 }
 
 model Comment {
-  id      Int    @id @default(autoincrement())
-  message String
-  reply   String?
-  userId  Int
-  kosId   Int
+  id        Int       @id @default(autoincrement())
+  message   String
+  reply     String?
+  userId    Int
+  kosId     Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
-  user User @relation(fields: [userId], references: [id])
-  kos  Kos  @relation(fields: [kosId], references: [id])
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kos       Kos       @relation(fields: [kosId], references: [id], onDelete: Cascade)
 }

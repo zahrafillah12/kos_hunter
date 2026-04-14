@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-} from '@nestjs/common'
+import { Controller, Get, Post, Put, Delete, Body, Param } from '@nestjs/common'
 import { BookingService } from './booking.service'
 import { CreateBookingDto } from './dto/create-booking.dto'
 import { UpdateBookingDto } from './dto/update-booking.dto'
@@ -26,21 +17,13 @@ export class BookingController {
     return this.service.findAll()
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.service.findOne(id)
-  }
-
   @Put(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateBookingDto,
-  ) {
-    return this.service.update(id, dto)
+  update(@Param('id') id: string, @Body() dto: UpdateBookingDto) {
+    return this.service.update(Number(id), dto)
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.service.remove(id)
+  delete(@Param('id') id: string) {
+    return this.service.delete(Number(id))
   }
 }

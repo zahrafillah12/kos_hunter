@@ -1,42 +1,52 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
+import { RegisterDto } from './dto/register.dto'
+import { LoginDto } from './dto/login.dto'
+import * as bcrypt from 'bcryptjs'
 import { JwtService } from '@nestjs/jwt'
-import * as bcrypt from 'bcrypt';
+
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
-    private jwt: JwtService,
+    private jwtService: JwtService,
   ) {}
 
-  async register(data: any) {
-    const hash = await bcrypt.hash(data.password, 10)
+  async register(dto: RegisterDto) {
+    const hashedPassword = await bcrypt.hash(dto.password, 10)
 
-    return this.prisma.user.create({
+    const user = await this.prisma.user.create({
       data: {
-        name: data.name,
-        email: data.email,
-        password: hash,
-        role: data.role,
+        name: dto.name,
+        email: dto.email,
+        password: hashedPassword,
+        role: dto.role || 'user',
       },
     })
+
+    return user
   }
 
-  async login(data: any) {
+  async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
-      where: { email: data.email },
+      where: { email: dto.email },
     })
 
-    if (!user) throw new UnauthorizedException()
+    if (!user) throw new UnauthorizedException('User not found')
 
-    const match = await bcrypt.compare(data.password, user.password)
-    if (!match) throw new UnauthorizedException()
+    const isMatch = await bcrypt.compare(dto.password, user.password)
+
+    if (!isMatch) throw new UnauthorizedException('Wrong password')
+
+    const token = this.jwtService.sign({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    })
 
     return {
-      access_token: this.jwt.sign({
-        userId: user.id,
-        role: user.role,
-      }),
+      message: 'Login berhasil',
+      access_token: token,
     }
   }
 }
